@@ -171,6 +171,27 @@ func buildCLIArgs(cfg *Config) []string {
 		}
 	}
 	flag(cfg.Bare, "--bare")
+	flag(cfg.NoDaemon, "--no-daemon")
+	if cfg.SyncSettings != nil {
+		value("--sync-settings", fmt.Sprint(*cfg.SyncSettings))
+	}
+	value("--search-engine", cfg.SearchEngine)
+	if cfg.MaxRequests > 0 {
+		value("--max-requests", fmt.Sprint(cfg.MaxRequests))
+	}
+	if cfg.MaxDurationSeconds > 0 {
+		value("--max-duration", fmt.Sprint(cfg.MaxDurationSeconds))
+	}
+	value("--profile", cfg.Profile)
+	for _, item := range cfg.SettingOverrides {
+		args = append(args, "--set", item)
+	}
+	for _, item := range cfg.AllowedTools {
+		args = append(args, "--allowed-tools", item)
+	}
+	for _, item := range cfg.DisallowedTools {
+		args = append(args, "--disallowed-tools", item)
+	}
 	flag(cfg.Unrestricted, "--unrestricted")
 	flag(cfg.AutoMode, "--auto-mode")
 	flag(cfg.AutoSkill, "--auto-skill")

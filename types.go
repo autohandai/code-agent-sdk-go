@@ -191,12 +191,21 @@ type Config struct {
 	YoloTimeout    int
 	PlanMode       bool
 
-	AutoMode     bool
-	Unrestricted bool
-	AutoCommit   bool
-	AutoSkill    bool
-	Bare         bool
-	IdleLogout   *bool
+	AutoMode           bool
+	Unrestricted       bool
+	AutoCommit         bool
+	AutoSkill          bool
+	Bare               bool
+	NoDaemon           bool
+	SyncSettings       *bool
+	SearchEngine       string
+	MaxRequests        uint64
+	MaxDurationSeconds uint64
+	Profile            string
+	SettingOverrides   []string
+	AllowedTools       []string
+	DisallowedTools    []string
+	IdleLogout         *bool
 
 	MaxIterations int
 	MaxRuntime    int
@@ -762,8 +771,45 @@ type HookSessionErrorEvent struct {
 
 func (e HookSessionErrorEvent) eventType() string { return "hook_session_error" }
 
+// UpdateAvailableEvent carries the autohand.updateAvailable notification.
+type UpdateAvailableEvent struct {
+	Type           string  `json:"type"`
+	CurrentVersion string  `json:"currentVersion"`
+	LatestVersion  string  `json:"latestVersion"`
+	Channel        string  `json:"channel"`
+	UpdateCommand  string  `json:"updateCommand"`
+	ReleaseURL     *string `json:"releaseUrl,omitempty"`
+}
+
+func (e UpdateAvailableEvent) eventType() string { return "update_available" }
+
+// SkillAttachmentEvent carries the autohand.skillAttachment notification.
+type SkillAttachmentEvent struct {
+	Type      string                 `json:"type"`
+	Receipt   map[string]interface{} `json:"receipt"`
+	Timestamp string                 `json:"timestamp"`
+}
+
+func (e SkillAttachmentEvent) eventType() string { return "skill_attachment" }
+
+// HookProgramStatusEvent carries the autohand.hook.programStatus notification.
+type HookProgramStatusEvent struct {
+	Type      string  `json:"type"`
+	State     string  `json:"state"`
+	Timestamp string  `json:"timestamp"`
+	Id        *string `json:"id,omitempty"`
+	App       *string `json:"app,omitempty"`
+	Title     *string `json:"title,omitempty"`
+	Message   *string `json:"message,omitempty"`
+	Kind      *string `json:"kind,omitempty"`
+	Progress  *int    `json:"progress,omitempty"`
+}
+
+func (e HookProgramStatusEvent) eventType() string { return "hook_program_status" }
+
 // HookStopEvent is emitted when an agent turn stops.
 type HookStopEvent struct {
+	Outcome           *string                `json:"outcome,omitempty"`
 	Type              string                 `json:"type"`
 	TokensUsed        int                    `json:"tokensUsed"`
 	TokensUsageStatus *TokenAccountingStatus `json:"tokensUsageStatus,omitempty"`
@@ -814,6 +860,8 @@ func (e HookSessionEndEvent) eventType() string { return "hook_session_end" }
 
 // HookSubagentStopEvent is emitted when a subagent finishes.
 type HookSubagentStopEvent struct {
+	Status       *string `json:"status,omitempty"`
+	Reason       *string `json:"reason,omitempty"`
 	Type         string  `json:"type"`
 	SubagentID   string  `json:"subagentId"`
 	SubagentName string  `json:"subagentName"`
@@ -1012,11 +1060,12 @@ func (e MessageEndEvent) eventType() string { return "message_end" }
 
 // ToolStartEvent is emitted when a tool starts executing.
 type ToolStartEvent struct {
-	Type      string                 `json:"type"`
-	ToolID    string                 `json:"toolId"`
-	ToolName  string                 `json:"toolName"`
-	Args      map[string]interface{} `json:"args"`
-	Timestamp string                 `json:"timestamp"`
+	ParentToolID *string                `json:"parentToolId,omitempty"`
+	Type         string                 `json:"type"`
+	ToolID       string                 `json:"toolId"`
+	ToolName     string                 `json:"toolName"`
+	Args         map[string]interface{} `json:"args"`
+	Timestamp    string                 `json:"timestamp"`
 }
 
 func (e ToolStartEvent) eventType() string { return "tool_start" }
@@ -1034,13 +1083,15 @@ func (e ToolUpdateEvent) eventType() string { return "tool_update" }
 
 // ToolEndEvent is emitted when a tool finishes.
 type ToolEndEvent struct {
-	Type      string `json:"type"`
-	ToolID    string `json:"toolId"`
-	ToolName  string `json:"toolName"`
-	Success   bool   `json:"success"`
-	Output    string `json:"output,omitempty"`
-	Error     string `json:"error,omitempty"`
-	Timestamp string `json:"timestamp"`
+	ParentToolID *string `json:"parentToolId,omitempty"`
+	Interrupted  *bool   `json:"interrupted,omitempty"`
+	Type         string  `json:"type"`
+	ToolID       string  `json:"toolId"`
+	ToolName     string  `json:"toolName"`
+	Success      bool    `json:"success"`
+	Output       string  `json:"output,omitempty"`
+	Error        string  `json:"error,omitempty"`
+	Timestamp    string  `json:"timestamp"`
 }
 
 func (e ToolEndEvent) eventType() string { return "tool_end" }

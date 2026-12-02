@@ -783,6 +783,21 @@ func (c *RPCClient) setupNotifications() {
 			[]string{"error", "timestamp"}, []string{"code", "context"}, nil)
 	})
 
+	c.transport.OnNotification("autohand.updateAvailable", func(params json.RawMessage) {
+		queueHookNotification(c, "autohand.updateAvailable", params, UpdateAvailableEvent{Type: "update_available"},
+			[]string{"currentVersion", "latestVersion", "channel", "updateCommand"}, nil, nil)
+	})
+
+	c.transport.OnNotification("autohand.skillAttachment", func(params json.RawMessage) {
+		queueHookNotification(c, "autohand.skillAttachment", params, SkillAttachmentEvent{Type: "skill_attachment"},
+			[]string{"receipt", "timestamp"}, nil, nil)
+	})
+
+	c.transport.OnNotification("autohand.hook.programStatus", func(params json.RawMessage) {
+		queueHookNotification(c, "autohand.hook.programStatus", params, HookProgramStatusEvent{Type: "hook_program_status"},
+			[]string{"state", "timestamp"}, nil, nil)
+	})
+
 	c.transport.OnNotification("autohand.hook.stop", func(params json.RawMessage) {
 		queueHookNotification(c, "autohand.hook.stop", params,
 			HookStopEvent{Type: "hook_stop"},

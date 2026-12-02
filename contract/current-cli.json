@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "cliBaseCommit": "0248e4bbc39a757f91d7579ef39b45f2e3d051ed",
-  "cliSourceState": "paired SDK startup changes; release held",
-  "rpcSourceSha256": "9ac0e755ab02b88e82cbfdd93b056b335cd33c70701a75f8eba25d923c9e5b55",
+  "cliBaseCommit": "d7278a8ca083ec74ea79d7edb9fefb952f50300d",
+  "cliSourceState": "Autohand Code CLI 0.9.13",
+  "rpcSourceSha256": "936242b22e9636474d4f15e67bfcfdb9518286cefe9f55365b7b521384ec2612",
   "registeredMethods": [
     "autohand.abort",
     "autohand.applyFlagSettings",
@@ -121,6 +121,7 @@
     "autohand.hook.postTool",
     "autohand.hook.prePrompt",
     "autohand.hook.preTool",
+    "autohand.hook.programStatus",
     "autohand.hook.rateLimit",
     "autohand.hook.reviewCompleted",
     "autohand.hook.reviewEnd",
@@ -159,12 +160,14 @@
     "autohand.setup.started",
     "autohand.setup.stepComplete",
     "autohand.setup.stepStart",
+    "autohand.skillAttachment",
     "autohand.stepEnd",
     "autohand.toolEnd",
     "autohand.toolStart",
     "autohand.toolUpdate",
     "autohand.turnEnd",
-    "autohand.turnStart"
+    "autohand.turnStart",
+    "autohand.updateAvailable"
   ],
   "providers": [
     "anthropic",
@@ -204,6 +207,7 @@
     "--install-missing-skills",
     "--permission-mode",
     "--permission-allow-list",
-    "--permission-deny-list"
+    "--permission-deny-list",
+    "--max-cost"
   ]
 }

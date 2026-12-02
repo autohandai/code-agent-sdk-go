@@ -1,10 +1,10 @@
 # CLI compatibility and migration notes
 
-This source revision is unreleased. It targets the paired CLI startup protocol v1 in the matching CLI source change. Set Config.CLIPath to that build for development. Publication must wait for a compatible CLI release; the TypeScript optional platform packages are currently pinned to CLI 0.9.8, which rejects the new startup protocol. A passing test with an explicit development CLI does not prove compatibility with those pinned binaries.
+This SDK source targets Autohand Code CLI 0.9.13. Use a compatible executable when overriding CLI discovery.
 
 ## Ordinary CLI contract
 
-The checked-in [contract snapshot](../contract/current-cli.json) records 69 registered ordinary JSON-RPC operations, 78 notification methods and 17 built-in provider IDs. Convenience controls cover model and permission changes, context usage/compaction, plugins, account information, MCP server management, agent/skill discovery, goals, autoresearch, browser handoff and host step control. CLI slash commands remain available through prompt/command APIs.
+The checked-in [contract snapshot](../contract/current-cli.json) records 69 registered ordinary JSON-RPC operations, 81 notification methods and 17 built-in provider IDs. Convenience controls cover model and permission changes, context usage/compaction, plugins, account information, MCP server management, agent/skill discovery, goals, autoresearch, browser handoff and host step control. CLI slash commands remain available through prompt/command APIs.
 
 The ordinary-session contract does not include restricted Blueprint answer or device-login profiles. Those profiles have their own protocols and admission rules; sending their methods to an ordinary session does not grant access.
 
@@ -22,6 +22,17 @@ For example, the following native settings disable a feature and select session 
 
 Supported provider IDs are `anthropic`, `autohandai`, `azure`, `bedrock`, `cerebras`, `deepseek`, `llamacpp`, `llmgateway`, `mlx`, `nvidia`, `ollama`, `openai`, `openrouter`, `sakana`, `vertexai`, `xai`, `zai`, plus custom and extension provider IDs understood by the CLI. Availability, credentials, feature gates and local runtime requirements remain the CLI's responsibility. The CLI-backed surface delegates inference to the CLI.
 
+## Per-run controls
+
+| SDK option | CLI effect |
+| --- | --- |
+| `MaxRequests`, `MaxDurationSeconds` | Set the model request limit and wall-clock limit in seconds. Use positive whole numbers. |
+| `AllowedTools`, `DisallowedTools` | Pass one tool pattern per entry. Denials take precedence. |
+| `Profile`, `SettingOverrides` | Apply a named profile followed by ordered `key=value` overrides for this process. |
+| `NoDaemon` | Disable background services while retaining foreground tools. |
+| `SyncSettings` | Pass an explicit settings-sync preference. Omit to inherit CLI configuration. |
+| `SearchEngine` | Select the web search provider for this run. |
+
 ## Sessions and ephemeral runs
 
 Auto-commit options emit `--auto-commit`, never `-c`. The matching CLI release uses `-c` for `--continue`.
@@ -36,17 +47,20 @@ Use sdk.OnNotification(callback) to access the original method and JSON paramete
 
 Callback observers run synchronously in wire order. Hand off blocking work; do not issue a synchronous RPC from inside a reader callback. Each observer receives an independent payload copy, and ordinary callback failures do not interrupt other observers or pending responses. Remove subscriptions when they are no longer needed.
 
+CLI 0.9.13 emits `autohand.updateAvailable` with the current and latest version, release channel, and update command. Observe `autohand.hook.programStatus` for state transitions and `autohand.skillAttachment` for skill receipts. Read `parentToolId` on nested tool calls, `interrupted` on a stopped tool, `outcome` on the stop hook, and `status` and `reason` on subagent completion when present.
+
 ## Legacy wrapper options
 
 Older wrappers emitted switches that the CLI never implemented. Named options generating the following switches now fail before a child process starts. Public option structures remain present for migration.
 
 | Legacy switches | Supported alternative |
 | --- | --- |
+| --max-cost | Use request, token, or duration budgets. The CLI rejects a monetary startup limit. |
 | --agents-md, --no-agents-md, --agents-md-create, --agents-md-auto-update, --agents-md-path | Use normal workspace AGENTS.md discovery; --bare disables automatic discovery. |
 | --skills, --skill-sources, --install-missing-skills | Install skills with the registered installSkill RPC or use the CLI's normal skill discovery locations. |
 | --auto-save-interval | Use the CLI's automatic persistence or explicit ephemeral mode; there is no timer override. |
 | --compression-threshold, --summarization-threshold | Use the context-compaction RPC for on/off control; these threshold switches do not exist. |
-| --permission-mode, --permission-allow-list, --permission-deny-list | Use runtime permission controls, or supported --allowed-tools/--disallowed-tools through raw CLI arguments. |
+| --permission-mode, --permission-allow-list, --permission-deny-list | Use runtime permission controls, or supported --allowed-tools/--disallowed-tools with the tool-pattern options above. |
 
 Raw extra arguments are forwarded to the CLI parser unchanged. They are outside the generated-option guard, so a paired or custom CLI can interpret its own supported flags. Legacy RPC helpers whose methods are absent from the snapshot's registeredMethods are likewise not ordinary CLI capabilities; the CLI may return method-not-found.
 
